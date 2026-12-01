@@ -1,0 +1,49 @@
+@baseUrl = http://localhost:8081
+
+### Get all warehouses
+GET {{baseUrl}}/api/warehouses
+Accept: application/json
+
+### Get warehouse by ID
+GET {{baseUrl}}/api/warehouses/2
+Accept: application/json
+
+### Get warehouse by code
+GET {{baseUrl}}/api/warehouses/by-code/WH-003
+Accept: application/json
+
+### Filter warehouses
+GET {{baseUrl}}/api/warehouses?minimumCapacity=750
+Accept: application/json
+
+### Get warehouse summary
+GET {{baseUrl}}/api/warehouses/summary
+Accept: application/json
+
+### Warehouse not found
+GET {{baseUrl}}/api/warehouses/999
+Accept: application/problem+json
+
+### Warehouse code not found
+GET {{baseUrl}}/api/warehouses/by-code/WH-999
+Accept: application/problem+json
+
+### Invalid warehouse ID
+GET {{baseUrl}}/api/warehouses/-1
+Accept: application/problem+json
+
+### Invalid ID format
+GET {{baseUrl}}/api/warehouses/abc
+Accept: application/problem+json
+
+### Invalid minimum capacity
+GET {{baseUrl}}/api/warehouses?minimumCapacity=-100
+Accept: application/problem+json
+
+### Invalid capacity format
+GET {{baseUrl}}/api/warehouses?minimumCapacity=abc
+Accept: application/problem+json
+
+### No matching warehouses
+GET {{baseUrl}}/api/warehouses?minimumCapacity=1500
+Accept: application/json

@@ -1,0 +1,191 @@
+
+@baseUrl = http://localhost:8081
+@warehouseCode = WH-D11
+@productSku = PS-D11
+
+### 1. Create warehouse - 201
+# @name createWarehouse
+POST {{baseUrl}}/api/warehouses
+Content-Type: application/json
+
+{
+  "code": "{{warehouseCode}}",
+  "name": "Test Warehouse",
+  "capacity": 100
+}
+
+### 2. Get warehouse - 200
+GET {{baseUrl}}/api/warehouses/{{createWarehouse.response.body.$.id}}
+
+### 3. Duplicate warehouse - 409
+POST {{baseUrl}}/api/warehouses
+Content-Type: application/json
+
+{
+  "code": "{{warehouseCode}}",
+  "name": "Duplicate Warehouse",
+  "capacity": 100
+}
+
+### 4. Invalid warehouse capacity - 400
+POST {{baseUrl}}/api/warehouses
+Content-Type: application/json
+
+{
+  "code": "WH-INVALID",
+  "name": "Invalid Warehouse",
+  "capacity": -100
+}
+
+### 5. Create product - 201
+# @name createProduct
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "sku": "{{productSku}}",
+  "name": "Pressure Sensor"
+}
+
+### 6. Get product - 200
+GET {{baseUrl}}/api/products/{{createProduct.response.body.$.id}}
+
+### 7. Duplicate product - 409
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "sku": "{{productSku}}",
+  "name": "Duplicate Product"
+}
+
+### 8. Update product - 200
+PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "Industrial Pressure Sensor"
+}
+
+### 9. Get existing temperature sensor - 200
+# @name getTemperatureSensor
+GET {{baseUrl}}/api/products/by-sku/TS-001
+
+### 10. Empty warehouse inventory - 200
+GET {{baseUrl}}/api/inventory?warehouseId={{createWarehouse.response.body.$.id}}
+
+### 11. First receipt - 200
+POST {{baseUrl}}/api/inventory/receive
+Content-Type: application/json
+
+{
+  "warehouseId": {{createWarehouse.response.body.$.id}},
+  "productId": {{createProduct.response.body.$.id}},
+  "quantity": 40
+}
+
+### 12. Second receipt of the same product - 200
+POST {{baseUrl}}/api/inventory/receive
+Content-Type: application/json
+
+{
+  "warehouseId": {{createWarehouse.response.body.$.id}},
+  "productId": {{createProduct.response.body.$.id}},
+  "quantity": 20
+}
+
+### 13. Receive another product - 200
+POST {{baseUrl}}/api/inventory/receive
+Content-Type: application/json
+
+{
+  "warehouseId": {{createWarehouse.response.body.$.id}},
+  "productId": {{getTemperatureSensor.response.body.$.id}},
+  "quantity": 30
+}
+
+### 14. Get warehouse inventory - 200
+GET {{baseUrl}}/api/inventory?warehouseId={{createWarehouse.response.body.$.id}}
+
+### 15. Exceed warehouse capacity - 409
+POST {{baseUrl}}/api/inventory/receive
+Content-Type: application/json
+
+{
+  "warehouseId": {{createWarehouse.response.body.$.id}},
+  "productId": {{createProduct.response.body.$.id}},
+  "quantity": 11
+}
+
+### 16. Issue more than available - 409
+POST {{baseUrl}}/api/inventory/issue
+Content-Type: application/json
+
+{
+  "warehouseId": {{createWarehouse.response.body.$.id}},
+  "productId": {{createProduct.response.body.$.id}},
+  "quantity": 61
+}
+
+### 17. Issue product - 200
+POST {{baseUrl}}/api/inventory/issue
+Content-Type: application/json
+
+{
+  "warehouseId": {{createWarehouse.response.body.$.id}},
+  "productId": {{createProduct.response.body.$.id}},
+  "quantity": 10
+}
+
+### 18. Reduce capacity below current stock - 409
+PUT {{baseUrl}}/api/warehouses/{{createWarehouse.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "Updated Warehouse",
+  "capacity": 79
+}
+
+### 19. Update warehouse - 200
+PUT {{baseUrl}}/api/warehouses/{{createWarehouse.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "Updated Warehouse",
+  "capacity": 120
+}
+
+### 20. Invalid quantity - 400
+POST {{baseUrl}}/api/inventory/receive
+Content-Type: application/json
+
+{
+  "warehouseId": {{createWarehouse.response.body.$.id}},
+  "productId": {{createProduct.response.body.$.id}},
+  "quantity": -10
+}
+
+### 21. Missing quantity - 400
+POST {{baseUrl}}/api/inventory/receive
+Content-Type: application/json
+
+{
+  "warehouseId": {{createWarehouse.response.body.$.id}},
+  "productId": {{createProduct.response.body.$.id}}
+}
+
+### 22. Product not found - 404
+POST {{baseUrl}}/api/inventory/receive
+Content-Type: application/json
+
+{
+  "warehouseId": {{createWarehouse.response.body.$.id}},
+  "productId": 999999,
+  "quantity": 10
+}
+
+### 23. Get final warehouse inventory - 200
+GET {{baseUrl}}/api/inventory?warehouseId={{createWarehouse.response.body.$.id}}
+
+### 24. Get final warehouse details - 200
+GET {{baseUrl}}/api/warehouses/{{createWarehouse.response.body.$.id}}
