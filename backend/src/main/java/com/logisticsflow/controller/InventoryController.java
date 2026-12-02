@@ -4,6 +4,7 @@ import com.logisticsflow.dto.InventoryItemDto;
 import com.logisticsflow.dto.InventoryOperationRequest;
 import com.logisticsflow.service.InventoryService;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -39,6 +40,7 @@ public class InventoryController {
         );
     }
 
+    @PreAuthorize("hasRole('OPERATOR')")
     @PostMapping("/receive")
     public InventoryItemDto receive(
             @RequestBody InventoryOperationRequest request
@@ -47,6 +49,7 @@ public class InventoryController {
         return inventoryService.receive(request);
     }
 
+    @PreAuthorize("hasRole('OPERATOR')")
     @PostMapping("/issue")
     public InventoryItemDto issue(
             @RequestBody InventoryOperationRequest request

@@ -5,6 +5,7 @@ import com.logisticsflow.dto.ShipmentDto;
 import com.logisticsflow.service.ShipmentService;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -52,6 +53,7 @@ public class ShipmentController {
                 .getByTrackingNumber(trackingNumber);
     }
 
+    @PreAuthorize("hasRole('OPERATOR')")
     @PostMapping
     public ResponseEntity<ShipmentDto> createShipment(
             @RequestBody CreateShipmentRequest request
@@ -69,6 +71,7 @@ public class ShipmentController {
                 .body(shipment);
     }
 
+    @PreAuthorize("hasRole('OPERATOR')")
     @PostMapping("/{id}/refresh-status")
     public ShipmentDto refreshStatus(
             @PathVariable("id") Long id

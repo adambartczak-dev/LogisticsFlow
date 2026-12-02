@@ -7,6 +7,7 @@ import com.logisticsflow.service.ProductService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -72,6 +73,7 @@ public class ProductController {
         return ResponseEntity.ok(productDto);
     }
 
+    @PreAuthorize("hasRole('OPERATOR')")
     @PostMapping
     public ResponseEntity<ProductDto> createProduct(
             @RequestBody CreateProductRequest request
@@ -89,6 +91,7 @@ public class ProductController {
                 .body(productDto);
     }
 
+    @PreAuthorize("hasRole('OPERATOR')")
     @PutMapping("/{id}")
     public ResponseEntity<ProductDto> updateProduct(
             @PathVariable("id") Long id,
