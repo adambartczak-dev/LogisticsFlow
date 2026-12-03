@@ -1,0 +1,61 @@
+.header {
+  min-height: 64px;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  background-color: #0f172a;
+  color: #ffffff;
+}
+
+.brand-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.brand {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: #cbd5e1;
+}
+
+.session-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.user-info strong {
+  font-size: 14px;
+}
+
+.role {
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.session-button {
+  color: #ffffff;
+  border-color: #94a3b8;
+}
+
+.session-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: #fecaca;
+  font-size: 14px;
+}

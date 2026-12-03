@@ -1,0 +1,146 @@
+<section class="dashboard">
+
+  <div class="page-heading">
+
+    <h1>Dashboard</h1>
+
+    <p>Welcome to the LogisticsFlow management system.</p>
+
+  </div>
+
+  <div class="dashboard-toolbar">
+
+    <div class="search-group">
+
+      <label for="module-search">Search modules</label>
+
+      <input
+        id="module-search"
+        class="search-input"
+        type="search"
+        placeholder="Search modules..."
+        [(ngModel)]="searchQuery"
+      >
+
+    </div>
+
+    <div class="category-filters" role="group" aria-label="Filter modules by category">
+
+      <button
+        type="button"
+        class="filter-button"
+        [class.active]="selectedCategory() === 'all'"
+        [attr.aria-pressed]="selectedCategory() === 'all'"
+        (click)="selectCategory('all')"
+      >
+        All
+      </button>
+
+      <button
+        type="button"
+        class="filter-button"
+        [class.active]="selectedCategory() === 'catalog'"
+        [attr.aria-pressed]="selectedCategory() === 'catalog'"
+        (click)="selectCategory('catalog')"
+      >
+        Catalog
+      </button>
+
+      <button
+        type="button"
+        class="filter-button"
+        [class.active]="selectedCategory() === 'operations'"
+        [attr.aria-pressed]="selectedCategory() === 'operations'"
+        (click)="selectCategory('operations')"
+      >
+        Operations
+      </button>
+
+    </div>
+
+    <div class="toolbar-actions">
+
+      <button
+        type="button"
+        class="action-button"
+        (click)="toggleDescriptions()"
+      >
+
+        @if (showDescriptions()) {
+          Hide descriptions
+        } @else {
+          Show descriptions
+        }
+
+      </button>
+
+      <button
+        type="button"
+        class="action-button"
+        [disabled]="!hasActiveFilters()"
+        (click)="resetFilters()"
+      >
+        Clear filters
+      </button>
+
+    </div>
+
+  </div>
+
+  <p class="results-count" aria-live="polite">
+
+    Showing {{ visibleCount() | number:'1.0-0' }}
+    of {{ modules.length | number:'1.0-0' }} modules
+
+  </p>
+
+  <div class="dashboard-grid">
+
+    @for (module of filteredModules(); track module.id) {
+
+      <article class="dashboard-card">
+
+        <span
+          class="category-badge"
+          [ngClass]="{
+            'catalog-badge': module.category === 'catalog',
+            'operations-badge': module.category === 'operations'
+          }"
+        >
+          {{ module.category | titlecase }}
+        </span>
+
+        <h2>{{ module.name }}</h2>
+
+        @if (showDescriptions()) {
+
+          <p class="module-description">
+            {{ module.description }}
+          </p>
+
+        }
+
+      </article>
+
+    } @empty {
+
+      <div class="empty-state">
+
+        <h2>No modules found.</h2>
+
+        <p>Try another search term or clear your filters.</p>
+
+      </div>
+
+    }
+
+  </div>
+
+  <p class="development-note">
+
+    Use the sidebar to navigate between logistics modules.
+    Available operations depend on your assigned role.
+
+  </p>
+
+</section>

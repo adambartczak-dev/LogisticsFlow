@@ -1,0 +1,26 @@
+<div class="app-shell">
+
+  <app-header></app-header>
+
+  <div
+    class="app-body"
+    [class.public-layout]="!auth.canRead()"
+  >
+
+    @if (auth.canRead()) {
+
+      <app-sidebar></app-sidebar>
+
+    }
+
+    <main class="main-content">
+
+      <router-outlet></router-outlet>
+
+    </main>
+
+  </div>
+
+  <app-footer></app-footer>
+
+</div>

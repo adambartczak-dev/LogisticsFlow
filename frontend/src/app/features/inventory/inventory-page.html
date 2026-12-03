@@ -1,0 +1,242 @@
+<section>
+
+  <div class="page-heading">
+    <h1>Inventory</h1>
+    <p>Monitor stock and reservations.</p>
+  </div>
+
+  <app-operation-toolbar
+    [session]="session"
+    (load)="load()"
+  ></app-operation-toolbar>
+
+  @if (loaded()) {
+
+    <mat-card appearance="outlined" class="content-card">
+
+      <mat-card-header>
+        <mat-card-title>Inventory levels</mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+
+        <mat-form-field appearance="outline">
+
+          <mat-label>Filter by warehouse</mat-label>
+
+          <select
+            matNativeControl
+            #warehouseFilter
+            [value]="selectedWarehouseId()"
+            (change)="selectedWarehouseId.set(+warehouseFilter.value)"
+          >
+
+            <option value="0">All warehouses</option>
+
+            @for (warehouse of warehouses(); track warehouse.id) {
+
+              <option [value]="warehouse.id">
+                {{ warehouse.code }} — {{ warehouse.name }}
+              </option>
+
+            }
+
+          </select>
+
+        </mat-form-field>
+
+        <div class="table-container">
+
+          <table
+            mat-table
+            [dataSource]="filteredInventory()"
+            aria-label="Inventory levels"
+          >
+
+            <ng-container matColumnDef="warehouse">
+              <th mat-header-cell *matHeaderCellDef>Warehouse</th>
+              <td mat-cell *matCellDef="let item">
+                {{ item.warehouseCode }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="product">
+              <th mat-header-cell *matHeaderCellDef>Product</th>
+              <td mat-cell *matCellDef="let item">
+                {{ item.sku }} — {{ item.productName }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="stock">
+              <th mat-header-cell *matHeaderCellDef>Stock</th>
+              <td mat-cell *matCellDef="let item">
+                {{ item.stock }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="reserved">
+              <th mat-header-cell *matHeaderCellDef>Reserved</th>
+              <td mat-cell *matCellDef="let item">
+                {{ item.reserved }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="available">
+              <th mat-header-cell *matHeaderCellDef>Available</th>
+              <td mat-cell *matCellDef="let item">
+                <strong>{{ item.availableQuantity }}</strong>
+              </td>
+            </ng-container>
+
+            <tr
+              mat-header-row
+              *matHeaderRowDef="displayedColumns"
+            ></tr>
+
+            <tr
+              mat-row
+              *matRowDef="let row; columns: displayedColumns"
+            ></tr>
+
+          </table>
+
+        </div>
+
+        @if (filteredInventory().length === 0) {
+
+          <p class="status-message">
+            No inventory records found.
+          </p>
+
+        }
+
+      </mat-card-content>
+
+    </mat-card>
+
+    @if (auth.canOperate()) {
+
+      <mat-card appearance="outlined" class="content-card">
+
+        <mat-card-header>
+
+          <mat-card-title>Stock operation</mat-card-title>
+
+          <mat-card-subtitle>
+            Receive or issue available stock.
+          </mat-card-subtitle>
+
+        </mat-card-header>
+
+        <mat-card-content>
+
+          <form [formGroup]="form" (ngSubmit)="submit()">
+
+            <fieldset [disabled]="session.busy()">
+
+              <div class="form-grid">
+
+                <mat-form-field appearance="outline">
+
+                  <mat-label>Warehouse</mat-label>
+
+                  <select matNativeControl formControlName="warehouseId">
+
+                    <option [ngValue]="0">Select warehouse</option>
+
+                    @for (warehouse of warehouses(); track warehouse.id) {
+
+                      <option [ngValue]="warehouse.id">
+                        {{ warehouse.code }} — {{ warehouse.name }}
+                      </option>
+
+                    }
+
+                  </select>
+
+                  <mat-error>Select a warehouse.</mat-error>
+
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+
+                  <mat-label>Product</mat-label>
+
+                  <select matNativeControl formControlName="productId">
+
+                    <option [ngValue]="0">Select product</option>
+
+                    @for (product of products(); track product.id) {
+
+                      <option [ngValue]="product.id">
+                        {{ product.sku }} — {{ product.name }}
+                      </option>
+
+                    }
+
+                  </select>
+
+                  <mat-error>Select a product.</mat-error>
+
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+
+                  <mat-label>Quantity</mat-label>
+
+                  <input
+                    matInput
+                    type="number"
+                    step="1"
+                    formControlName="quantity"
+                  >
+
+                  <mat-error>
+                    Enter a positive whole number.
+                  </mat-error>
+
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+
+                  <mat-label>Operation</mat-label>
+
+                  <select matNativeControl formControlName="operation">
+
+                    <option value="receive">Receive stock</option>
+
+                    <option value="issue">Issue stock</option>
+
+                  </select>
+
+                </mat-form-field>
+
+              </div>
+
+              <button
+                mat-flat-button
+                type="submit"
+                [disabled]="session.busy()"
+              >
+                Execute operation
+              </button>
+
+            </fieldset>
+
+          </form>
+
+        </mat-card-content>
+
+      </mat-card>
+
+    }
+
+  } @else {
+
+    <p class="status-message">
+      Load data to manage warehouse inventory.
+    </p>
+
+  }
+
+</section>

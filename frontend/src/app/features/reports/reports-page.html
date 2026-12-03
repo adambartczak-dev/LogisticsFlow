@@ -1,0 +1,310 @@
+<section>
+
+  <div class="page-heading">
+
+    <h1>Reports</h1>
+
+    <p>Logistics and warehouse overview.</p>
+
+  </div>
+
+  <app-operation-toolbar
+    [session]="session"
+    (load)="load()"
+  ></app-operation-toolbar>
+
+  @if (report(); as data) {
+
+    <p class="status-message">
+
+      Last loaded:
+      {{ loadedAt() | date:'medium' }}
+
+    </p>
+
+    <div class="summary-grid">
+
+      <mat-card appearance="outlined">
+
+        <mat-card-content class="metric">
+
+          <span>Warehouses</span>
+
+          <strong>
+            {{ data.warehouseSummary.warehouseCount }}
+          </strong>
+
+        </mat-card-content>
+
+      </mat-card>
+
+      <mat-card appearance="outlined">
+
+        <mat-card-content class="metric">
+
+          <span>Total capacity</span>
+
+          <strong>
+
+            {{ data.warehouseSummary.totalCapacity
+              | number:'1.0-0' }}
+
+          </strong>
+
+        </mat-card-content>
+
+      </mat-card>
+
+      <mat-card appearance="outlined">
+
+        <mat-card-content class="metric">
+
+          <span>Total stock</span>
+
+          <strong>
+            {{ totalStock() | number:'1.0-0' }}
+          </strong>
+
+        </mat-card-content>
+
+      </mat-card>
+
+      <mat-card appearance="outlined">
+
+        <mat-card-content class="metric">
+
+          <span>Reserved stock</span>
+
+          <strong>
+            {{ totalReserved() | number:'1.0-0' }}
+          </strong>
+
+        </mat-card-content>
+
+      </mat-card>
+
+      <mat-card appearance="outlined">
+
+        <mat-card-content class="metric">
+
+          <span>Available stock</span>
+
+          <strong>
+            {{ totalAvailable() | number:'1.0-0' }}
+          </strong>
+
+        </mat-card-content>
+
+      </mat-card>
+
+      <mat-card appearance="outlined">
+
+        <mat-card-content class="metric">
+
+          <span>Capacity utilization</span>
+
+          <strong>
+
+            @if (utilization() !== null) {
+
+              {{ utilization() | number:'1.1-1' }}%
+
+            } @else {
+
+              N/A
+
+            }
+
+          </strong>
+
+        </mat-card-content>
+
+      </mat-card>
+
+    </div>
+
+    <mat-card
+      appearance="outlined"
+      class="content-card"
+    >
+
+      <mat-card-header>
+
+        <mat-card-title>
+          Warehouse capacity
+        </mat-card-title>
+
+      </mat-card-header>
+
+      <mat-card-content>
+
+        @for (
+          warehouse of warehouseUtilization();
+          track warehouse.id
+        ) {
+
+          <div class="capacity-row">
+
+            <div class="capacity-heading">
+
+              <strong>
+                {{ warehouse.code }}
+              </strong>
+
+              <span>
+
+                {{ warehouse.stock }}
+                /
+                {{ warehouse.capacity }}
+
+                ({{ warehouse.percentage
+                  | number:'1.1-1' }}%)
+
+              </span>
+
+            </div>
+
+            <div class="capacity-track">
+
+              <div
+                class="capacity-fill"
+                [style.width.%]="warehouse.barWidth"
+              ></div>
+
+            </div>
+
+          </div>
+
+        } @empty {
+
+          <p class="status-message">
+            No warehouse data.
+          </p>
+
+        }
+
+      </mat-card-content>
+
+    </mat-card>
+
+    <mat-card
+      appearance="outlined"
+      class="content-card"
+    >
+
+      <mat-card-header>
+
+        <mat-card-title>
+          Orders — {{ data.orders.length }}
+        </mat-card-title>
+
+      </mat-card-header>
+
+      <mat-card-content>
+
+        <div class="summary-grid">
+
+          @for (status of orderStatuses; track status) {
+
+            <mat-card appearance="outlined">
+
+              <mat-card-content class="metric">
+
+                <span>{{ status }}</span>
+
+                <strong>
+                  {{ countOrders(status) }}
+                </strong>
+
+              </mat-card-content>
+
+            </mat-card>
+
+          }
+
+        </div>
+
+      </mat-card-content>
+
+    </mat-card>
+
+    <mat-card
+      appearance="outlined"
+      class="content-card"
+    >
+
+      <mat-card-header>
+
+        <mat-card-title>
+          Shipments — {{ data.shipments.length }}
+        </mat-card-title>
+
+      </mat-card-header>
+
+      <mat-card-content>
+
+        <div class="summary-grid">
+
+          @for (
+            status of shipmentStatuses;
+            track status
+          ) {
+
+            <mat-card appearance="outlined">
+
+              <mat-card-content class="metric">
+
+                <span>{{ status }}</span>
+
+                <strong>
+                  {{ countShipments(status) }}
+                </strong>
+
+              </mat-card-content>
+
+            </mat-card>
+
+          }
+
+          <mat-card appearance="outlined">
+
+            <mat-card-content class="metric">
+
+              <span>Delivery rate</span>
+
+              <strong>
+
+                @if (deliveryRate() !== null) {
+
+                  {{ deliveryRate()
+                    | number:'1.1-1' }}%
+
+                } @else {
+
+                  N/A
+
+                }
+
+              </strong>
+
+            </mat-card-content>
+
+          </mat-card>
+
+        </div>
+
+      </mat-card-content>
+
+    </mat-card>
+
+  } @else {
+
+    <p class="status-message">
+
+      Load data to generate logistics reports.
+
+    </p>
+
+  }
+
+</section>

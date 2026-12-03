@@ -1,0 +1,166 @@
+<section class="create-page">
+
+  <div class="page-heading">
+
+    <div>
+      <h1>Create warehouse</h1>
+      <p>Add a new warehouse facility.</p>
+    </div>
+
+    <a mat-stroked-button routerLink="/warehouses">
+      Back to warehouses
+    </a>
+
+  </div>
+
+  @if (auth.canOperate()) {
+
+    <mat-card appearance="outlined">
+
+      <mat-card-header>
+        <mat-card-title>
+          Warehouse details
+        </mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+
+        <form
+          [formGroup]="form"
+          (ngSubmit)="submit()"
+        >
+
+          <fieldset [disabled]="saving()">
+
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic"
+            >
+
+              <mat-label>Warehouse code</mat-label>
+
+              <input
+                matInput
+                id="warehouse-code"
+                formControlName="code"
+                placeholder="WH-101"
+              >
+
+              <mat-error>
+                Enter a code containing
+                between 1 and 50 characters.
+              </mat-error>
+
+            </mat-form-field>
+
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic"
+            >
+
+              <mat-label>Warehouse name</mat-label>
+
+              <input
+                matInput
+                id="warehouse-name"
+                formControlName="name"
+                placeholder="Wroclaw Warehouse"
+              >
+
+              <mat-error>
+                Enter a name containing
+                between 1 and 150 characters.
+              </mat-error>
+
+            </mat-form-field>
+
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic"
+            >
+
+              <mat-label>Capacity</mat-label>
+
+              <input
+                matInput
+                id="warehouse-capacity"
+                type="number"
+                formControlName="capacity"
+                placeholder="1200"
+                step="1"
+              >
+
+              <mat-error>
+                Capacity must be a whole number
+                between 1 and 2,147,483,647.
+              </mat-error>
+
+            </mat-form-field>
+
+            <div class="form-actions">
+
+              <button
+                mat-flat-button
+                type="submit"
+                [disabled]="saving()"
+              >
+                {{ saving() ? 'Saving...' : 'Create warehouse' }}
+              </button>
+
+              <a mat-button routerLink="/warehouses">
+                Cancel
+              </a>
+
+            </div>
+
+          </fieldset>
+
+        </form>
+
+        @if (saving()) {
+
+          <mat-progress-bar
+            mode="indeterminate"
+            aria-label="Saving warehouse"
+          ></mat-progress-bar>
+
+        }
+
+        @if (error(); as errorMessage) {
+
+          <p class="error-message" role="alert">
+            {{ errorMessage }}
+          </p>
+
+        }
+
+        @if (createdWarehouse(); as warehouse) {
+
+          <div class="success-message" role="status">
+
+            <strong>Warehouse created successfully.</strong>
+
+            <p>ID: {{ warehouse.id }}</p>
+            <p>Code: {{ warehouse.code }}</p>
+            <p>Name: {{ warehouse.name }}</p>
+            <p>Capacity: {{ warehouse.capacity }}</p>
+
+            <a mat-stroked-button routerLink="/warehouses">
+              View warehouses
+            </a>
+
+          </div>
+
+        }
+
+      </mat-card-content>
+
+    </mat-card>
+
+  } @else {
+
+    <p>You do not have permission to create warehouses.</p>
+
+  }
+
+</section>

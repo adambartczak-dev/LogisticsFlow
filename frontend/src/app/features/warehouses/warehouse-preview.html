@@ -1,0 +1,136 @@
+<mat-card appearance="outlined">
+
+  <mat-card-header>
+
+    <mat-card-title>Warehouse overview</mat-card-title>
+
+    <mat-card-subtitle>
+      Browse registered warehouse facilities.
+    </mat-card-subtitle>
+
+  </mat-card-header>
+
+  <mat-card-content>
+
+    <div class="request-form">
+
+      <button
+        mat-flat-button
+        type="button"
+        [disabled]="loading()"
+        (click)="loadWarehouses()"
+      >
+
+        @if (loading()) {
+          Loading...
+        } @else {
+          Load warehouses
+        }
+
+      </button>
+
+    </div>
+
+    @if (loading()) {
+
+      <mat-progress-bar
+        mode="indeterminate"
+        aria-label="Loading warehouses"
+      ></mat-progress-bar>
+
+      <p class="status-message" role="status">
+        Loading warehouse data...
+      </p>
+
+    }
+
+    @if (error(); as errorMessage) {
+
+      <p class="error-message" role="alert">
+        {{ errorMessage }}
+      </p>
+
+    }
+
+    @if (hasLoaded()) {
+
+      <div class="summary">
+
+        <mat-card appearance="outlined">
+          <mat-card-content class="summary-content">
+            <span>Warehouses</span>
+            <strong>{{ warehouseCount() | number:'1.0-0' }}</strong>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card appearance="outlined">
+          <mat-card-content class="summary-content">
+            <span>Total capacity</span>
+            <strong>{{ totalCapacity() | number:'1.0-0' }}</strong>
+          </mat-card-content>
+        </mat-card>
+
+      </div>
+
+      @if (warehouses().length > 0) {
+
+        <div class="table-container">
+
+          <table
+            mat-table
+            [dataSource]="warehouses()"
+            aria-label="Warehouses"
+          >
+
+            <ng-container matColumnDef="code">
+              <th mat-header-cell *matHeaderCellDef>Code</th>
+              <td mat-cell *matCellDef="let warehouse">
+                {{ warehouse.code }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>Name</th>
+              <td mat-cell *matCellDef="let warehouse">
+                {{ warehouse.name }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="capacity">
+              <th mat-header-cell *matHeaderCellDef>Capacity</th>
+              <td mat-cell *matCellDef="let warehouse">
+                {{ warehouse.capacity | number:'1.0-0' }}
+              </td>
+            </ng-container>
+
+            <tr
+              mat-header-row
+              *matHeaderRowDef="displayedColumns"
+            ></tr>
+
+            <tr
+              mat-row
+              *matRowDef="let row; columns: displayedColumns"
+            ></tr>
+
+          </table>
+
+        </div>
+
+      } @else {
+
+        <p class="status-message">No warehouses found.</p>
+
+      }
+
+    } @else if (!loading() && !error()) {
+
+      <p class="status-message">
+        Load warehouses to display data from the API.
+      </p>
+
+    }
+
+  </mat-card-content>
+
+</mat-card>

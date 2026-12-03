@@ -1,0 +1,307 @@
+<section class="products-page">
+
+  <div class="page-heading">
+    <h1>Products</h1>
+    <p>Manage the product catalog.</p>
+  </div>
+
+  <mat-card appearance="outlined">
+
+    <mat-card-header>
+
+      <mat-card-title>Product catalog</mat-card-title>
+
+      <mat-card-subtitle>
+        Browse registered products.
+      </mat-card-subtitle>
+
+    </mat-card-header>
+
+    <mat-card-content>
+
+      <div class="request-toolbar">
+
+        <button
+          mat-flat-button
+          type="button"
+          [disabled]="busy()"
+          (click)="loadProducts()"
+        >
+          {{ loading() ? 'Loading...' : 'Load products' }}
+        </button>
+
+        @if (!auth.canOperate()) {
+
+          <span class="status-message">
+            Read-only access
+          </span>
+
+        }
+
+      </div>
+
+      @if (busy()) {
+
+        <mat-progress-bar
+          mode="indeterminate"
+          aria-label="Processing product request"
+        ></mat-progress-bar>
+
+      }
+
+      @if (error(); as errorMessage) {
+
+        <p class="error-message" role="alert">
+          {{ errorMessage }}
+        </p>
+
+      }
+
+      @if (success(); as successMessage) {
+
+        <p class="success-message" role="status">
+          {{ successMessage }}
+        </p>
+
+      }
+
+      @if (hasLoaded()) {
+
+        <div class="search-toolbar">
+
+          <mat-form-field appearance="outline">
+
+            <mat-label>Search products</mat-label>
+
+            <input
+              matInput
+              #searchInput
+              type="search"
+              placeholder="Search by SKU or name"
+              [value]="searchQuery()"
+              (input)="searchQuery.set(searchInput.value)"
+            >
+
+          </mat-form-field>
+
+          <button
+            mat-button
+            type="button"
+            [disabled]="!searchQuery()"
+            (click)="searchQuery.set('')"
+          >
+            Clear
+          </button>
+
+        </div>
+
+        <p class="results-count">
+
+          Showing {{ filteredProducts().length }}
+          of {{ productCount() }} products
+
+        </p>
+
+        @if (filteredProducts().length > 0) {
+
+          <div class="table-container">
+
+            <table
+              mat-table
+              [dataSource]="filteredProducts()"
+              aria-label="Products"
+            >
+
+              <ng-container matColumnDef="sku">
+                <th mat-header-cell *matHeaderCellDef>SKU</th>
+                <td mat-cell *matCellDef="let product">
+                  {{ product.sku }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef>Name</th>
+                <td mat-cell *matCellDef="let product">
+                  {{ product.name }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+
+                <th mat-header-cell *matHeaderCellDef>Actions</th>
+
+                <td mat-cell *matCellDef="let product">
+
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    [disabled]="busy()"
+                    (click)="beginEdit(product)"
+                  >
+                    Edit
+                  </button>
+
+                </td>
+
+              </ng-container>
+
+              <tr
+                mat-header-row
+                *matHeaderRowDef="displayedColumns()"
+              ></tr>
+
+              <tr
+                mat-row
+                *matRowDef="let row; columns: displayedColumns()"
+              ></tr>
+
+            </table>
+
+          </div>
+
+        } @else if (productCount() === 0) {
+
+          <p class="status-message">No products found.</p>
+
+        } @else {
+
+          <p class="status-message">
+            No products match your search.
+          </p>
+
+        }
+
+      } @else if (!loading()) {
+
+        <p class="status-message">
+          Load products to display the catalog.
+        </p>
+
+      }
+
+    </mat-card-content>
+
+  </mat-card>
+
+  @if (auth.canOperate()) {
+
+    <mat-card
+      class="editor-card"
+      appearance="outlined"
+    >
+
+      <mat-card-header>
+
+        <mat-card-title>
+          {{ editingProduct() ? 'Edit product' : 'Create product' }}
+        </mat-card-title>
+
+        <mat-card-subtitle>
+          {{
+            editingProduct()
+              ? 'Update the selected product name.'
+              : 'Register a new product in the catalog.'
+          }}
+        </mat-card-subtitle>
+
+      </mat-card-header>
+
+      <mat-card-content>
+
+        <form
+          [formGroup]="form"
+          (ngSubmit)="submit()"
+        >
+
+          <fieldset [disabled]="busy()">
+
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic"
+            >
+
+              <mat-label>Product SKU</mat-label>
+
+              <input
+                matInput
+                id="product-sku"
+                formControlName="sku"
+                placeholder="PS-001"
+                [readonly]="editingProduct() !== null"
+              >
+
+              @if (editingProduct()) {
+                <mat-hint>SKU cannot be changed.</mat-hint>
+              }
+
+              <mat-error>
+                Enter a SKU containing
+                between 1 and 50 characters.
+              </mat-error>
+
+            </mat-form-field>
+
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic"
+            >
+
+              <mat-label>Product name</mat-label>
+
+              <input
+                matInput
+                id="product-name"
+                formControlName="name"
+                placeholder="Pressure Sensor"
+              >
+
+              <mat-error>
+                Enter a name containing
+                between 1 and 150 characters.
+              </mat-error>
+
+            </mat-form-field>
+
+            <div class="form-actions">
+
+              <button
+                mat-flat-button
+                type="submit"
+                [disabled]="busy()"
+              >
+
+                @if (saving()) {
+                  Saving...
+                } @else if (editingProduct()) {
+                  Save changes
+                } @else {
+                  Create product
+                }
+
+              </button>
+
+              @if (editingProduct()) {
+
+                <button
+                  mat-button
+                  type="button"
+                  (click)="cancelEdit()"
+                >
+                  Cancel
+                </button>
+
+              }
+
+            </div>
+
+          </fieldset>
+
+        </form>
+
+      </mat-card-content>
+
+    </mat-card>
+
+  }
+
+</section>

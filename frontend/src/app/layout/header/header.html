@@ -1,0 +1,62 @@
+<header class="header">
+
+  <div class="brand-group">
+
+    <span class="brand">
+      LogisticsFlow
+    </span>
+
+    <span class="subtitle">
+      Logistics Management System
+    </span>
+
+  </div>
+
+  <div class="session-info">
+
+    @if (auth.authenticated()) {
+
+      <div class="user-info">
+
+        <strong>
+          {{ auth.username() }}
+        </strong>
+
+        <span class="role">
+          {{ auth.roles().join(', ') || 'No assigned role' }}
+        </span>
+
+      </div>
+
+      <button
+        mat-stroked-button
+        class="session-button"
+        [disabled]="auth.redirecting()"
+        (click)="auth.logout()"
+      >
+        Sign out
+      </button>
+
+    } @else {
+
+      <a
+        mat-stroked-button
+        class="session-button"
+        routerLink="/login"
+      >
+        Sign in
+      </a>
+
+    }
+
+  </div>
+
+  @if (auth.authenticated() && auth.message()) {
+
+    <p class="session-error" role="alert">
+      {{ auth.message() }}
+    </p>
+
+  }
+
+</header>
