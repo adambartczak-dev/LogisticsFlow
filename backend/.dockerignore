@@ -1,0 +1,11 @@
+target/
+.idea/
+.git/
+*.iml
+*.log
+
+.env
+.env.*
+
+requests/
+HELP.md

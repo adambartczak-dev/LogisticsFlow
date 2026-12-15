@@ -13,15 +13,7 @@ import Keycloak from 'keycloak-js';
 })
 export class AuthService {
 
-  private readonly keycloak = new Keycloak({
-
-    url: 'http://localhost:8080',
-
-    realm: 'logisticsflow',
-
-    clientId: 'logisticsflow-web'
-
-  });
+  private readonly keycloak = new Keycloak('/keycloak.json');
 
   private readonly authenticatedState =
     signal(false);
